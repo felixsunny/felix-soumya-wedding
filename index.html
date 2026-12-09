@@ -666,9 +666,18 @@ $('#calBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE
 const PC = $('#petals'), pg = PC.getContext('2d'), PET = [];
 const PSPR = (() => { const [c, g] = mk(32, 32); g.translate(16, 15); g.shadowColor = 'rgba(60,96,160,.3)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = 'rgba(255,255,255,.95)';
   g.beginPath(); g.moveTo(-11, 0); g.bezierCurveTo(-6.6, -8.8, 6.6, -8.3, 11, 0); g.bezierCurveTo(6.6, 7.7, -6.6, 8.8, -11, 0); g.fill(); return c; })();
+// pastel petals for the shower: blush, peach, champagne, lavender, powder blue, sage; each with a deeper edge so it reads on white and on blue
+const PASTELS = [['#fde4ea', '#f2a9bb', '#d9879c'], ['#ffece0', '#f6bfa0', '#dc9a78'], ['#fbf1d8', '#ecd29a', '#c9a865'],
+                 ['#efe8fb', '#c8b6ec', '#a28fd1'], ['#e6f0fd', '#a9c7f0', '#7fa6dc'], ['#e9f4ec', '#b5d8c0', '#8ab79b']];
+const PSPR_PASTEL = PASTELS.map(([hi, mid, edge]) => { const [c, g] = mk(32, 32); g.translate(16, 15);
+  const shape = () => { g.beginPath(); g.moveTo(-11, 0); g.bezierCurveTo(-6.6, -8.8, 6.6, -8.3, 11, 0); g.bezierCurveTo(6.6, 7.7, -6.6, 8.8, -11, 0); };
+  const gr = g.createRadialGradient(-3, -3, 1, 0, 0, 12); gr.addColorStop(0, hi); gr.addColorStop(.55, mid); gr.addColorStop(1, edge);
+  g.shadowColor = 'rgba(70,60,110,.28)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; g.fillStyle = gr; shape(); g.fill();
+  g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-8, -.5); g.quadraticCurveTo(0, -3, 8, -1); g.stroke();
+  return c; });
 let pw = 0, ph = 0, pdpr = 1;
 function sizePetals() { pdpr = Math.min(window.devicePixelRatio || 1, 1.5); pw = innerWidth; ph = innerHeight; PC.width = pw * pdpr; PC.height = ph * pdpr; }
-function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst }; }
+function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst, spr: burst ? PSPR_PASTEL[Math.floor(Math.random() * PSPR_PASTEL.length)] : PSPR }; }
 sizePetals(); if (!reduceMotion) for (let i = 0; i < 22; i++) PET.push(newPetal(false));
 let plast = performance.now();
 function petalFrame(now) {
@@ -681,7 +690,7 @@ function petalFrame(now) {
     const squash = .45 + .55 * Math.abs(Math.sin(t * p.fl + p.ph));
     const c = Math.cos(p.rot), sn = Math.sin(p.rot), k = p.s / 11;
     pg.setTransform(pdpr * c * k, pdpr * sn * k, -pdpr * sn * k * squash, pdpr * c * k * squash, pdpr * p.x, pdpr * p.y);
-    pg.drawImage(PSPR, -16, -16);
+    pg.drawImage(p.spr || PSPR, -16, -16);
   }
 }
 requestAnimationFrame(petalFrame);
