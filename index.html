@@ -620,8 +620,14 @@ $('#skip').addEventListener('click', () => {
 });
 
 $('#replay').addEventListener('click', () => {
-  body.classList.add('locked'); body.classList.remove('arrived'); $('#nav').classList.remove('on'); window.scrollTo(0, 0);
-  S.phase = 'landing'; openInvitation();
+  // back to the first screen: the heart image, monogram, names and the "Open invitation" button
+  try { film.pause(); film.currentTime = 0; } catch (e) {}
+  film.classList.remove('on'); $('#skip').hidden = true; $('#flash').classList.remove('on', 'wait');
+  body.classList.remove('arrived', 'playing'); body.classList.add('locked');
+  $('#nav').classList.remove('on');
+  window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+  mode = 'still'; snapFrame(trackAt(END));
+  S.phase = 'landing';
 });
 $('#open').addEventListener('click', openInvitation);
 try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -666,18 +672,17 @@ $('#calBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE
 const PC = $('#petals'), pg = PC.getContext('2d'), PET = [];
 const PSPR = (() => { const [c, g] = mk(32, 32); g.translate(16, 15); g.shadowColor = 'rgba(60,96,160,.3)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = 'rgba(255,255,255,.95)';
   g.beginPath(); g.moveTo(-11, 0); g.bezierCurveTo(-6.6, -8.8, 6.6, -8.3, 11, 0); g.bezierCurveTo(6.6, 7.7, -6.6, 8.8, -11, 0); g.fill(); return c; })();
-// pastel petals for the shower: blush, peach, champagne, lavender, powder blue, sage; each with a deeper edge so it reads on white and on blue
-const PASTELS = [['#fde4ea', '#f2a9bb', '#d9879c'], ['#ffece0', '#f6bfa0', '#dc9a78'], ['#fbf1d8', '#ecd29a', '#c9a865'],
-                 ['#efe8fb', '#c8b6ec', '#a28fd1'], ['#e6f0fd', '#a9c7f0', '#7fa6dc'], ['#e9f4ec', '#b5d8c0', '#8ab79b']];
-const PSPR_PASTEL = PASTELS.map(([hi, mid, edge]) => { const [c, g] = mk(32, 32); g.translate(16, 15);
+// shower petals: pearl white (with a soft blue edge so it reads on white) and two light blues
+const SHOWER = [['#ffffff', '#f6f9fe', '#cfdcf0'], ['#ffffff', '#f3f7fd', '#c3d4ee'], ['#f2f7ff', '#cfe1fa', '#9fbfe9'], ['#e8f1fe', '#b9d3f6', '#88addf']];
+const PSPR_SHOWER = SHOWER.map(([hi, mid, edge]) => { const [c, g] = mk(32, 32); g.translate(16, 15);
   const shape = () => { g.beginPath(); g.moveTo(-11, 0); g.bezierCurveTo(-6.6, -8.8, 6.6, -8.3, 11, 0); g.bezierCurveTo(6.6, 7.7, -6.6, 8.8, -11, 0); };
   const gr = g.createRadialGradient(-3, -3, 1, 0, 0, 12); gr.addColorStop(0, hi); gr.addColorStop(.55, mid); gr.addColorStop(1, edge);
-  g.shadowColor = 'rgba(70,60,110,.28)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; g.fillStyle = gr; shape(); g.fill();
-  g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-8, -.5); g.quadraticCurveTo(0, -3, 8, -1); g.stroke();
+  g.shadowColor = 'rgba(47,85,168,.32)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; g.fillStyle = gr; shape(); g.fill();
+  g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(120,150,200,.35)'; g.lineWidth = .6; shape(); g.stroke();
   return c; });
 let pw = 0, ph = 0, pdpr = 1;
 function sizePetals() { pdpr = Math.min(window.devicePixelRatio || 1, 1.5); pw = innerWidth; ph = innerHeight; PC.width = pw * pdpr; PC.height = ph * pdpr; }
-function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst, spr: PSPR_PASTEL[Math.floor(Math.random() * PSPR_PASTEL.length)] }; }
+function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst, spr: burst ? PSPR_SHOWER[Math.floor(Math.random() * PSPR_SHOWER.length)] : PSPR }; }
 sizePetals(); if (!reduceMotion) for (let i = 0; i < 22; i++) PET.push(newPetal(false));
 let plast = performance.now();
 function petalFrame(now) {
