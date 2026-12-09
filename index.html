@@ -535,9 +535,9 @@ document.documentElement.style.setProperty('--paper', `url(${paperCloud.toDataUR
 /* =================== FILM =================== */
 const film = $('#film'), stage = $('#stage'), hero = $('#hero'), body = document.body;
 const S = { phase: 'landing', visible: true };
-const FW = 1280, FH = 720, END = 19;
+const FW = 1280, FH = 720, END = 14;
 // where the couple stands across the frame over time (fraction of width), so a phone's narrow crop keeps them centred
-const TRACK = [[0, .51], [2, .52], [4, .55], [8, .55], [10, .52], [13, .51], [END, .5]];
+const TRACK = [[0, .51], [1.5, .52], [3, .55], [5.9, .55], [7.4, .52], [9.6, .51], [END, .5]];
 function trackAt(t) {
   for (let i = 1; i < TRACK.length; i++) if (t <= TRACK[i][0]) { const [t0, a] = TRACK[i - 1], [t1, b] = TRACK[i]; return a + (b - a) * sstep(0, 1, (t - t0) / (t1 - t0)); }
   return TRACK[TRACK.length - 1][1];
