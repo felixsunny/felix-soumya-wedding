@@ -677,7 +677,7 @@ const PSPR_PASTEL = PASTELS.map(([hi, mid, edge]) => { const [c, g] = mk(32, 32)
   return c; });
 let pw = 0, ph = 0, pdpr = 1;
 function sizePetals() { pdpr = Math.min(window.devicePixelRatio || 1, 1.5); pw = innerWidth; ph = innerHeight; PC.width = pw * pdpr; PC.height = ph * pdpr; }
-function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst, spr: burst ? PSPR_PASTEL[Math.floor(Math.random() * PSPR_PASTEL.length)] : PSPR }; }
+function newPetal(top, burst) { return { x: rnd(0, pw), y: top ? rnd(-ph * (burst ? .5 : .1), -10) : rnd(0, ph), s: rnd(5, 11) * (burst ? 1.2 : 1), vy: rnd(14, 34) * (burst ? 2.6 : 1), sway: rnd(8, 26), ph: rnd(0, 9), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2), fl: rnd(.6, 2), burst, spr: PSPR_PASTEL[Math.floor(Math.random() * PSPR_PASTEL.length)] }; }
 sizePetals(); if (!reduceMotion) for (let i = 0; i < 22; i++) PET.push(newPetal(false));
 let plast = performance.now();
 function petalFrame(now) {
