@@ -673,11 +673,23 @@ const Sound = (() => {
   }
   const CH = [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [42, 49, 54, 57], [43, 50, 55, 59], [38, 50, 54, 57], [43, 50, 55, 59], [45, 52, 57, 61]];
   const MEL = [[78, 81], [76, 73], [74, 78], [73, 69], [71, 74], [69, 66], [71, 74], [73, 76]];
-  function tick() { const i = step % 8; pad(CH[i], 3.2); MEL[i].forEach((m, k) => bell(m, .05, .1 + k * 1.6)); step++; }
-  function loop() { if (timer || !on) return; tick(); timer = setInterval(tick, 3200); }
-  function stop() { clearInterval(timer); timer = null; }
+  // recorded score, looped, fed through the same master volume so the sound button still works
+  let song = null, songGain = null, songStarted = false;
+  function songInit() {
+    if (song || !ctx) return;
+    song = new Audio(); song.src = 'music.m4a'; song.loop = true; song.preload = 'auto'; song.setAttribute('playsinline', '');
+    try { const src = ctx.createMediaElementSource(song); songGain = ctx.createGain(); songGain.gain.value = 0; src.connect(songGain); songGain.connect(master); }
+    catch (e) { songGain = null; song.volume = .7; }
+  }
+  function loop() {
+    if (!on) return; songInit(); if (!song) return;
+    const p = song.play(); if (p && p.catch) p.catch(() => {});
+    if (songGain) { const t = ctx.currentTime; songGain.gain.cancelScheduledValues(t); songGain.gain.setValueAtTime(songGain.gain.value, t); songGain.gain.linearRampToValueAtTime(.78, t + (songStarted ? 1.2 : 4)); }
+    songStarted = true;
+  }
+  function stop() { if (song) setTimeout(() => { if (!on) song.pause(); }, 700); }
   return {
-    begin() { if (!init()) return; ctx.resume && ctx.resume(); if (!on) return; bell(74, .1); bell(81, .07, .5); setTimeout(loop, 900); },
+    begin() { if (!init()) return; ctx.resume && ctx.resume(); songInit(); if (!on) return; bell(74, .07); bell(81, .05, .5); loop(); },
     bell,
     chime() { [74, 78, 81, 86].forEach((m, i) => bell(m, .09, i * .16)); },
     toggle() {
