@@ -520,6 +520,7 @@ p.lede{margin:0;max-width:34ch;color:var(--ink);text-wrap:pretty}
           </ul>
           <div class="btns">
             <a class="btn fill" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Bethel%20Auditorium%20Ulikkal%20Kannur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Venue location</a>
+            <a class="btn line" id="calBtn2" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to calendar</a>
           </div>
         </article>
       </div>
@@ -868,6 +869,11 @@ $('#calBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE
   + '&dates=' + fmt(target) + '/' + fmt(new Date(target.getTime() + CONFIG.calendarHours * 36e5))
   + '&details=' + encodeURIComponent(`Holy Mass ${CONFIG.massLabel} at Infant Jesus Syro-Malabar Church, Ulikkal.\nReception ${CONFIG.receptionLabel} at Bethel Auditorium, Ulikkal.`)
   + '&location=' + encodeURIComponent('Infant Jesus Syro-Malabar Church, Ulikkal');
+$('#calBtn2').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+  + '&text=' + encodeURIComponent('Wedding Reception of Felix Sunny & Soumya Mary Varghese')
+  + '&dates=20270114T133000Z/20270114T163000Z'
+  + '&details=' + encodeURIComponent('Wedding Reception at 7:00 PM (IST), after the Holy Mass, at Bethel Auditorium, Ulikkal.')
+  + '&location=' + encodeURIComponent('Bethel Auditorium, Ulikkal');
 
 /* page-wide drifting petals */
 const PC = $('#petals'), pg = PC.getContext('2d'), PET = [];
