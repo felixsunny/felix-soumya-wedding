@@ -677,7 +677,7 @@ const Sound = (() => {
   let song = null, songGain = null, songStarted = false;
   function songInit() {
     if (song || !ctx) return;
-    song = new Audio(); song.src = 'music.m4a'; song.loop = true; song.preload = 'auto'; song.setAttribute('playsinline', '');
+    song = new Audio(); song.src = 'music.mp3'; song.loop = true; song.preload = 'auto'; song.setAttribute('playsinline', '');
     try { const src = ctx.createMediaElementSource(song); songGain = ctx.createGain(); songGain.gain.value = 0; src.connect(songGain); songGain.connect(master); }
     catch (e) { songGain = null; song.volume = .7; }
   }
